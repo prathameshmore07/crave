@@ -2,11 +2,11 @@
 // Used for both membership and food order payments
 
 export const validateCardNumber = (cardNumber) => {
-  const cleaned = cardNumber.replace(/\s/g, '');
+  const cleaned = (cardNumber || '').replace(/\s/g, '');
   
   if (!cleaned) return { valid: false, error: 'Card number is required' };
-  if (!/^\d{16}$/.test(cleaned)) {
-    return { valid: false, error: 'Card number must be 16 digits' };
+  if (!/^\d{15,16}$/.test(cleaned)) {
+    return { valid: false, error: 'Card number must be 15 or 16 digits' };
   }
   
   // Luhn algorithm validation
@@ -55,9 +55,10 @@ export const validateCardExpiry = (expiry) => {
 };
 
 export const validateCardCVV = (cvv) => {
-  if (!cvv) return { valid: false, error: 'CVV is required' };
-  if (!/^\d{3}$/.test(cvv)) {
-    return { valid: false, error: 'CVV must be 3 digits' };
+  const cleaned = (cvv || '').trim();
+  if (!cleaned) return { valid: false, error: 'CVV is required' };
+  if (!/^\d{3,4}$/.test(cleaned)) {
+    return { valid: false, error: 'CVV must be 3 or 4 digits' };
   }
   return { valid: true };
 };
@@ -78,9 +79,9 @@ export const validateCardHolder = (name) => {
 export const validateUPIId = (upiId) => {
   if (!upiId) return { valid: false, error: 'UPI ID is required' };
   
-  const upiRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z]{3,}$/;
+  const upiRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9]{2,}$/;
   
-  if (!upiRegex.test(upiId)) {
+  if (!upiRegex.test(upiId.trim())) {
     return {
       valid: false,
       error: 'Invalid UPI ID format (e.g., user@bank)',
@@ -93,16 +94,16 @@ export const validateUPIId = (upiId) => {
 export const validateAllCardFields = (cardData) => {
   const errors = {};
   
-  const numberValidation = validateCardNumber(cardData.number);
+  const numberValidation = validateCardNumber(cardData?.number);
   if (!numberValidation.valid) errors.number = numberValidation.error;
   
-  const expiryValidation = validateCardExpiry(cardData.expiry);
+  const expiryValidation = validateCardExpiry(cardData?.expiry);
   if (!expiryValidation.valid) errors.expiry = expiryValidation.error;
   
-  const cvvValidation = validateCardCVV(cardData.cvv);
+  const cvvValidation = validateCardCVV(cardData?.cvv);
   if (!cvvValidation.valid) errors.cvv = cvvValidation.error;
   
-  const holderValidation = validateCardHolder(cardData.holder);
+  const holderValidation = validateCardHolder(cardData?.holder);
   if (!holderValidation.valid) errors.holder = holderValidation.error;
   
   return {
@@ -113,13 +114,13 @@ export const validateAllCardFields = (cardData) => {
 
 // Format helpers
 export const formatCardNumber = (value) => {
-  const cleaned = value.replace(/\s/g, '');
+  const cleaned = (value || '').replace(/\s/g, '');
   const chunks = cleaned.match(/.{1,4}/g) || [];
   return chunks.join(' ').slice(0, 19);
 };
 
 export const formatExpiry = (value) => {
-  const cleaned = value.replace(/\D/g, '');
+  const cleaned = (value || '').replace(/\D/g, '');
   if (cleaned.length >= 2) {
     return cleaned.slice(0, 2) + '/' + cleaned.slice(2, 4);
   }
@@ -127,13 +128,13 @@ export const formatExpiry = (value) => {
 };
 
 export const formatCVV = (value) => {
-  return value.replace(/\D/g, '').slice(0, 3);
+  return (value || '').replace(/\D/g, '').slice(0, 4);
 };
 
 export const maskCardNumber = (cardNumber) => {
-  const cleaned = cardNumber.replace(/\s/g, '');
+  const cleaned = (cardNumber || '').replace(/\s/g, '');
   if (cleaned.length < 4) return cleaned;
-  return `****${cleaned.slice(-4)}`;
+  return `**** **** **** ${cleaned.slice(-4)}`;
 };
 
 export default {

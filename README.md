@@ -207,6 +207,13 @@ npm run build
 npm run preview
 ```
 
+### Step 6: Run Automated Unit Tests
+Execute the unit test suite verifying payments, cart discounts, and utilities:
+```bash
+npm test
+```
+*(All 19 unit tests verify payment validation, coupon calculations, pricing formatters, and nutrition generators).*
+
 ---
 
 ## 🔮 Future Enhancements

@@ -22,12 +22,13 @@ export default function MenuItem({ item, restaurant, onOpenCustomize }) {
     if (item.customizations && item.customizations.length > 0) {
       onOpenCustomize(item);
     } else {
+      const r = restaurant || item.restaurant || {};
       const restInfo = {
-        id: restaurant.id,
-        name: restaurant.name,
-        locality: restaurant.locality,
-        imageUrl: restaurant.imageUrl,
-        city: restaurant.city
+        id: r.id || item.restaurantId || 'default',
+        name: r.name || item.restaurantName || 'Campus Kitchen',
+        locality: r.locality || item.locality || 'Campus',
+        imageUrl: r.imageUrl || item.restaurantImageUrl || '',
+        city: r.city || item.city || ''
       };
       addItem(item, restInfo);
       toast.success(`${item.name} added to cart!`, {
@@ -52,12 +53,13 @@ export default function MenuItem({ item, restaurant, onOpenCustomize }) {
     if (item.customizations && item.customizations.length > 0) {
       onOpenCustomize(item);
     } else {
+      const r = restaurant || item.restaurant || {};
       const restInfo = {
-        id: restaurant.id,
-        name: restaurant.name,
-        locality: restaurant.locality,
-        imageUrl: restaurant.imageUrl,
-        city: restaurant.city
+        id: r.id || item.restaurantId || 'default',
+        name: r.name || item.restaurantName || 'Campus Kitchen',
+        locality: r.locality || item.locality || 'Campus',
+        imageUrl: r.imageUrl || item.restaurantImageUrl || '',
+        city: r.city || item.city || ''
       };
       addItem(item, restInfo);
       toast.success(`${item.name} added to cart!`, {

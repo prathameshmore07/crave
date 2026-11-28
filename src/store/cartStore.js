@@ -79,11 +79,13 @@ export const useCartStore = create((set, get) => {
         }));
         
         const incomingCustomizations = item.selectedCustomizations || [];
+        const activeRest = restaurantInfo || item.restaurant || state.restaurant || {};
+        const restId = activeRest.id || item.restaurantId || (state.restaurant ? state.restaurant.id : 'default');
 
         // Check for existing item with SAME customizations AND SAME restaurant
         const existingItemIndex = newItems.findIndex(i => 
           i.id === item.id && 
-          i.restaurantId === restaurantInfo.id &&
+          i.restaurantId === restId &&
           JSON.stringify(i.selectedCustomizations) === JSON.stringify(incomingCustomizations)
         );
 
@@ -92,11 +94,11 @@ export const useCartStore = create((set, get) => {
           imageUrl: item.imageUrl || item.image || "",
           selectedCustomizations: incomingCustomizations,
           // Store restaurant context directly on the item for multi-restaurant support
-          restaurantId: restaurantInfo.id,
-          restaurantName: restaurantInfo.name,
-          restaurantImageUrl: restaurantInfo.imageUrl,
-          locality: restaurantInfo.locality || "Campus",
-          restaurantCity: restaurantInfo.city || restaurantInfo.restaurantCity || ""
+          restaurantId: restId,
+          restaurantName: activeRest.name || item.restaurantName || "Campus Kitchen",
+          restaurantImageUrl: activeRest.imageUrl || item.restaurantImageUrl || "",
+          locality: activeRest.locality || item.locality || "Campus",
+          restaurantCity: activeRest.city || activeRest.restaurantCity || item.restaurantCity || ""
         };
 
         if (existingItemIndex > -1) {
@@ -112,15 +114,17 @@ export const useCartStore = create((set, get) => {
         }
 
         // Set the primary restaurant to the latest added one for global context fallbacks
-        const activeRest = restaurantInfo;
+        const updatedRest = activeRest.id ? activeRest : state.restaurant;
 
         // Save to user-scoped localStorage
         setUserItem('cart_items', newItems);
-        setUserItem('cart_restaurant', activeRest);
+        if (updatedRest) {
+          setUserItem('cart_restaurant', updatedRest);
+        }
 
         return {
           items: newItems,
-          restaurant: activeRest
+          restaurant: updatedRest
         };
       });
     },
@@ -306,11 +310,13 @@ export const useCartStore = create((set, get) => {
       let discount = 0;
       if (state.appliedCoupon) {
         const coupon = state.appliedCoupon;
-        if (subtotal >= coupon.minOrder) {
+        if (subtotal >= (coupon.minOrder || 0)) {
           if (coupon.type === 'percentage') {
-            discount = Math.min((subtotal * coupon.maxDiscount) / 100, coupon.maxDiscount);
+            const pct = coupon.percentage || (coupon.code && coupon.code.match(/\d+/) ? parseInt(coupon.code.match(/\d+/)[0], 10) : 10);
+            const calculatedDiscount = Math.round((subtotal * pct) / 100);
+            discount = Math.min(calculatedDiscount, coupon.maxDiscount || subtotal);
           } else if (coupon.type === 'flat') {
-            discount = coupon.maxDiscount;
+            discount = Math.min(coupon.maxDiscount || 0, subtotal);
           } else if (coupon.type === 'delivery') {
             discount = 0; // Handled directly in delivery fee reduction
           }
