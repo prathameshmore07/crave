@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { formatPrice } from '../src/utils/formatPrice.js';
 import { formatTime } from '../src/utils/formatTime.js';
 import { getRatingColor } from '../src/utils/getRatingColor.js';
+import { getSpiceLabel } from '../src/utils/getSpiceLabel.js';
+import { getUserStorageKey, getUserItem, getUserJsonItem } from '../src/utils/storage.js';
 import { getNutritionData } from '../src/utils/nutrition.js';
 import {
   validateCardNumber,
@@ -159,5 +161,23 @@ describe('offers coupon metadata', () => {
       assert.ok(offer.minOrder > 0, `Offer ${offer.code} minOrder must be positive`);
       assert.ok(offer.maxDiscount > 0, `Offer ${offer.code} maxDiscount must be positive`);
     }
+  });
+});
+
+describe('getSpiceLabel', () => {
+  it('returns correct label for valid levels and empty string otherwise', () => {
+    assert.equal(getSpiceLabel(1), '🌶️ Mild');
+    assert.equal(getSpiceLabel(2), '🌶️🌶️ Medium');
+    assert.equal(getSpiceLabel(3), '🌶️🌶️🌶️ Hot & Spicy');
+    assert.equal(getSpiceLabel(0), '');
+    assert.equal(getSpiceLabel(null), '');
+  });
+});
+
+describe('storage utility safety', () => {
+  it('falls back safely when localStorage is unavailable', () => {
+    assert.equal(getUserStorageKey('cart'), 'cart_usr_guest');
+    assert.equal(getUserItem('cart', 'empty'), 'empty');
+    assert.deepEqual(getUserJsonItem('cart', []), []);
   });
 });
